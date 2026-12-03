@@ -7,6 +7,8 @@
 #include <QIntValidator>
 #include <QPushButton>
 #include <QMessageBox>
+#include <cerrno>
+#include <csignal>
 #include <cstddef>
 #include <cstdlib>
 
@@ -85,10 +87,17 @@ void PromptPopup::send_clicked(bool checked) {
   }
 
   this->data_callback(data);
+
+  for (size_t i { generator_pids.size() }; i > 0; --i) {
+    const auto child_pid { generator_pids[i - 1] };
+    if (kill(child_pid, SIGUSR2) == -1 && errno == ESRCH) {
+      generator_pids.erase(generator_pids.begin() + i - 1);
+    }
+  }
 }
 
 void PromptPopup::generator_clicked(bool checked) {
-  ooplab::run_program(ooplab::Program::GENERATOR);
+  generator_pids.push_back(ooplab::run_program(ooplab::Program::GENERATOR));
 }
 
 void PromptPopup::charts_clicked(bool checked) {

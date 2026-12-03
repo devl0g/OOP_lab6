@@ -23,7 +23,7 @@ static std::filesystem::path get_executable_dir_path() {
 extern char **environ;
 
 namespace ooplab {
-  void run_program(Program type) {
+  int run_program(Program type) {
     auto dir_path { get_executable_dir_path() };
     std::filesystem::path executable_path { dir_path };
 
@@ -48,5 +48,7 @@ namespace ooplab {
       std::cerr << "Couldn't run the program: " << strerror(errno) << '\n';
       exit(1);
     }
+
+    return child_pid;
   }
 }

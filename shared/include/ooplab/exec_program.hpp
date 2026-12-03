@@ -8,7 +8,7 @@ namespace ooplab {
     CHARTS
   };
 
-  void run_program(Program type);
+  int run_program(Program type);
 }
 
 #endif

@@ -1,5 +1,11 @@
-#include <iostream>
+#include "window.hpp"
+#include <qapplication.h>
 
-int main() {
-  std::cout << 3 << '\n';
+int main(int argc, char *argv[]) {
+  QApplication app(argc, argv);
+
+  ChartWindow window;
+  window.show();
+
+  return app.exec();
 }

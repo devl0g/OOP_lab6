@@ -31,6 +31,7 @@
 
             buildInputs = with pkgs; [
               qt6.qtbase
+              qt6.qtgraphs
             ];
           };
         });

@@ -25,12 +25,12 @@ namespace ooplab {
 
     for (const char c : output) {
       if (c == ',') {
-        cursor = 0;
         number_buf[cursor] = 0;
+        cursor = 0;
         last_number = atoi(number_buf);
       } else if (c == ':') {
-        cursor = 0;
         number_buf[cursor] = 0;
+        cursor = 0;
         auto current_number { atoi(number_buf) };
         points.push_back({
           .x = last_number,

@@ -10,10 +10,16 @@ int main(int argc, char *argv[]) {
     return 2;
   }
 
+  auto mem_addr { ipc_memory.get() };
+  if (mem_addr == nullptr) {
+    return 3;
+  }
+
   QApplication app(argc, argv);
 
   PromptPopup popup;
-  popup.set_data_callback([](ooplab::GraphGeneratorInput data) {
+  popup.set_data_callback([mem_addr](ooplab::GraphGeneratorInput data) {
+    *mem_addr = data;
   });
 
   return popup.exec();

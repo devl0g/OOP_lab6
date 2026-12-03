@@ -22,7 +22,7 @@ namespace ooplab {
     ReadOnlySharedMemory& operator=(const ReadOnlySharedMemory& another) = delete;
 
     bool load() {
-      if (shm_fd != -1 || memory_address.has_value()) {
+      if (shm_fd != -1 || memory_address != nullptr) {
         std::cerr << "Already loaded\n";
         return false;
       }
@@ -46,18 +46,18 @@ namespace ooplab {
     }
 
     void unload() {
-      if (memory_address.has_value()) munmap(*memory_address, sizeof(T));
+      if (memory_address != nullptr) munmap(memory_address, sizeof(T));
       if (shm_fd != -1) close(shm_fd);
     }
 
-    std::optional<const T*> get() const {
+    const T* get() const {
       return this->memory_address;
     }
 
   private:
     const char* file { "" };
     int shm_fd { -1 };
-    std::optional<const T*> memory_address { std::nullopt };
+    const T* memory_address { nullptr };
   };
 
   template<typename T>
@@ -72,7 +72,7 @@ namespace ooplab {
     WriteSharedMemory& operator=(const WriteSharedMemory& another) = delete;
 
     bool load() {
-      if (shm_fd != -1 || memory_address.has_value()) {
+      if (shm_fd != -1 || memory_address != nullptr) {
         std::cerr << "Already loaded\n";
         return false;
       }
@@ -102,24 +102,23 @@ namespace ooplab {
     }
 
     void unload() {
-      if (memory_address.has_value()) munmap(*memory_address, sizeof(T));
+      if (memory_address != nullptr) munmap(memory_address, sizeof(T));
       if (shm_fd != -1) close(shm_fd);
     }
 
     void erase() {
-      if (memory_address.has_value()) {
-        memset(*memory_address, 0, sizeof(T));
-      }
+      if (memory_address != nullptr)
+        memset(memory_address, 0, sizeof(T));
     }
 
-    std::optional<T*> get() const {
+    T* get() const {
       return this->memory_address;
     }
 
   private:
     const char* file { "" };
     int shm_fd { -1 };
-    std::optional<T*> memory_address { std::nullopt };
+    T* memory_address { nullptr };
   };
 
 }

@@ -7,7 +7,7 @@
 #include <QSpinBox>
 #include <functional>
 
-using DataCallbackType = void (ooplab::GraphGeneratorInput data);
+using DataCallbackType = std::function<void(ooplab::GraphGeneratorInput data)>;
 
 class PromptPopup : public QDialog {
 public:
@@ -30,7 +30,7 @@ private:
   void adjust_window();
   void init_ui();
 
-  std::function<DataCallbackType> data_callback { [](auto d) {} };
+  DataCallbackType data_callback { [](auto d) {} };
 
   QSpinBox n_points_edit;
   QLineEdit x_min_edit;

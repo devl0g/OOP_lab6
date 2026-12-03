@@ -1,0 +1,42 @@
+#ifndef _EXE_MAIN_HEADER_POPUP_HPP_
+#define _EXE_MAIN_HEADER_POPUP_HPP_
+
+#include "ooplab/dto.hpp"
+#include <QDialog>
+#include <QLineEdit>
+#include <QSpinBox>
+#include <functional>
+
+using DataCallbackType = void (ooplab::GraphGeneratorInput data);
+
+class PromptPopup : public QDialog {
+public:
+  PromptPopup(QWidget* parent = nullptr) : QDialog(parent) {
+    adjust_window();
+    init_ui();
+  }
+  ~PromptPopup() = default;
+  PromptPopup(const PromptPopup& another) = delete;
+  PromptPopup& operator=(const PromptPopup& another) = delete;
+
+  void set_data_callback(DataCallbackType new_callback) {
+    this->data_callback = new_callback;
+  }
+
+public slots:
+  void send_clicked(bool checked = false);
+
+private:
+  void adjust_window();
+  void init_ui();
+
+  std::function<DataCallbackType> data_callback { [](auto d) {} };
+
+  QSpinBox n_points_edit;
+  QLineEdit x_min_edit;
+  QLineEdit y_min_edit;
+  QLineEdit x_max_edit;
+  QLineEdit y_max_edit;
+};
+
+#endif

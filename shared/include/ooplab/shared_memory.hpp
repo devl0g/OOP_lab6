@@ -33,7 +33,7 @@ namespace ooplab {
         return false;
       }
 
-      const auto addr { mmap(nullptr, sizeof(T), PROT_READ, MAP_SHARED, fd, 0) };
+      const auto addr { static_cast<T*>(mmap(nullptr, sizeof(T), PROT_READ, MAP_SHARED, fd, 0)) };
       if (addr == MAP_FAILED) {
         close(fd);
         std::cerr << "Couldn't map a file: " << strerror(errno) << '\n';
@@ -42,6 +42,7 @@ namespace ooplab {
 
       this->shm_fd = fd;
       this->memory_address = addr;
+      return true;
     }
 
     void unload() {
@@ -76,13 +77,19 @@ namespace ooplab {
         return false;
       }
 
-      auto fd = open(this->file, O_CREAT|O_RDWR);
+      auto fd = open(this->file, O_CREAT|O_RDWR, S_IRWXU);
       if (fd == -1) {
         std::cerr << "Couldn't open a file: " << strerror(errno) << '\n';
         return false;
       }
 
-      const auto addr { mmap(nullptr, sizeof(T), PROT_WRITE|PROT_READ, MAP_SHARED, fd, 0) };
+      if (ftruncate(fd, sizeof(T)) == -1) {
+        close(fd);
+        std::cerr << "Couldn't truncate a file: " << strerror(errno) << '\n';
+        return false;
+      }
+
+      auto addr { static_cast<T*>(mmap(nullptr, sizeof(T), PROT_WRITE|PROT_READ, MAP_SHARED, fd, 0)) };
       if (addr == MAP_FAILED) {
         close(fd);
         std::cerr << "Couldn't map a file: " << strerror(errno) << '\n';
@@ -91,6 +98,7 @@ namespace ooplab {
 
       this->shm_fd = fd;
       this->memory_address = addr;
+      return true;
     }
 
     void unload() {

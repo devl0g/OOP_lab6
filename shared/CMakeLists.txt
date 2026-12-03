@@ -1,6 +1,7 @@
 add_library(ooplab
   ./src/ooplab/shared_memory.cpp
+  ./src/ooplab/exec_program.cpp
 )
-target_link_directories(ooplab PUBLIC
-  ./include/ooplab/shared_memory.hpp
+target_include_directories(ooplab PUBLIC
+  ./include
 )

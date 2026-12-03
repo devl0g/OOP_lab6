@@ -1,5 +1,6 @@
 #include "popup.hpp"
 #include "ooplab/dto.hpp"
+#include "ooplab/exec_program.hpp"
 #include <QLineEdit>
 #include <QSpinBox>
 #include <QVBoxLayout>
@@ -8,7 +9,6 @@
 #include <QMessageBox>
 #include <cstddef>
 #include <cstdlib>
-#include <iostream>
 
 void PromptPopup::adjust_window() {
   setWindowTitle("Введіть дані");
@@ -38,6 +38,15 @@ void PromptPopup::init_ui() {
   x_max_edit.setValidator(coordValueValidator);
   y_max_edit.setValidator(coordValueValidator);
 
+  QHBoxLayout* buttons_open_layout { new QHBoxLayout(this) };
+  QPushButton* generator_button { new QPushButton(this) };
+  QPushButton* charts_button { new QPushButton(this) };
+  generator_button->setText("Object2");
+  charts_button->setText("Object3");
+  buttons_open_layout->addWidget(generator_button);
+  buttons_open_layout->addWidget(charts_button);
+
+  box_layout->addLayout(buttons_open_layout);
   box_layout->addWidget(&n_points_edit);
   box_layout->addWidget(&x_min_edit);
   box_layout->addWidget(&y_min_edit);
@@ -48,6 +57,8 @@ void PromptPopup::init_ui() {
   window()->setFixedSize(window()->sizeHint());
 
   connect(send_button, &QPushButton::clicked, this, &PromptPopup::send_clicked);
+  connect(generator_button, &QPushButton::clicked, this, &PromptPopup::generator_clicked);
+  connect(charts_button, &QPushButton::clicked, this, &PromptPopup::charts_clicked);
 }
 
 void PromptPopup::send_clicked(bool checked) {
@@ -76,3 +87,12 @@ void PromptPopup::send_clicked(bool checked) {
 
   this->data_callback(data);
 }
+
+void PromptPopup::generator_clicked(bool checked) {
+  ooplab::run_program(ooplab::Program::GENERATOR);
+}
+
+void PromptPopup::charts_clicked(bool checked) {
+  ooplab::run_program(ooplab::Program::CHARTS);
+}
+

@@ -25,6 +25,8 @@ public:
 
 public slots:
   void send_clicked(bool checked = false);
+  void generator_clicked(bool checked = false);
+  void charts_clicked(bool checked = false);
 
 private:
   void adjust_window();

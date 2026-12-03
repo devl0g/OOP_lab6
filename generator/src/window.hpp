@@ -2,41 +2,35 @@
 #define _EXE_GENERATOR_HEADER_WINDOW_HPP_
 
 #include "ooplab/dto.hpp"
-#include <QDialog>
+#include <QMainWindow>
 #include <QLineEdit>
 #include <QSpinBox>
-#include <functional>
+#include <QTableWidget>
 
-using DataCallbackType = std::function<void(ooplab::GraphGeneratorInput data)>;
-
-class PromptPopup : public QDialog {
+class GeneratorWindow : public QMainWindow {
 public:
-  PromptPopup(QWidget* parent = nullptr) : QDialog(parent) {
+  GeneratorWindow(const ooplab::GraphGeneratorInput* data_addr, QWidget* parent = nullptr)
+    : data_addr(data_addr)
+    , QMainWindow(parent)
+  {
     adjust_window();
     init_ui();
+    fill_table();
   }
-  ~PromptPopup() = default;
-  PromptPopup(const PromptPopup& another) = delete;
-  PromptPopup& operator=(const PromptPopup& another) = delete;
-
-  void set_data_callback(DataCallbackType new_callback) {
-    this->data_callback = new_callback;
-  }
+  ~GeneratorWindow() = default;
+  GeneratorWindow(const QWindow& another) = delete;
+  GeneratorWindow& operator=(const GeneratorWindow& another) = delete;
 
 public slots:
-  void send_clicked(bool checked = false);
+  void update_table(bool checked = false);
 
 private:
   void adjust_window();
   void init_ui();
+  void fill_table();
 
-  DataCallbackType data_callback { [](auto d) {} };
-
-  QSpinBox n_points_edit;
-  QLineEdit x_min_edit;
-  QLineEdit y_min_edit;
-  QLineEdit x_max_edit;
-  QLineEdit y_max_edit;
+  const ooplab::GraphGeneratorInput* data_addr { nullptr };
+  QTableWidget table;
 };
 
 #endif

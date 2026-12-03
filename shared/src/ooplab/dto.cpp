@@ -7,7 +7,7 @@
 #include <vector>
 
 namespace ooplab {
-  std::string serializeGeneratorOutput(GraphGeneratorOutput output) {
+  std::string serialize_generator_output(GraphGeneratorOutput&& output) {
     std::basic_stringstream<char> stream;
 
     for (size_t i { 0 }; i < output.points.size(); ++i) {
@@ -17,7 +17,7 @@ namespace ooplab {
     return stream.str();
   }
 
-  GraphGeneratorOutput deserializeGeneratorOutput(std::string output) {
+  GraphGeneratorOutput deserialize_generator_output(std::string output) {
     char number_buf[12] {};
     uint8_t cursor { 0 };
     int32_t last_number { 0 };

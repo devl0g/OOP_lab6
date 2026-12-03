@@ -20,6 +20,8 @@ static std::filesystem::path get_executable_dir_path() {
   return dir_path;
 }
 
+extern char **environ;
+
 namespace ooplab {
   void run_program(Program type) {
     auto dir_path { get_executable_dir_path() };
@@ -40,7 +42,7 @@ namespace ooplab {
     if (child_pid == 0) {
       auto exec_str { executable_path.generic_string() };
       char *argv[] { exec_str.data(), nullptr };
-      execve(argv[0], argv, nullptr);
+      execve(argv[0], argv, environ);
 
       std::cout << argv[0] << '\n';
       std::cerr << "Couldn't run the program: " << strerror(errno) << '\n';

@@ -17,7 +17,6 @@ void PromptPopup::adjust_window() {
 
 void PromptPopup::init_ui() {
   QVBoxLayout* box_layout { new QVBoxLayout(this) };
-  this->setLayout(box_layout);
 
   QPushButton* send_button { new QPushButton(this) };
 

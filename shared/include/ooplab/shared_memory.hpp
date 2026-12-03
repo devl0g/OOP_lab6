@@ -33,7 +33,7 @@ namespace ooplab {
         return false;
       }
 
-      const auto addr { static_cast<T*>(mmap(nullptr, sizeof(T), PROT_READ, MAP_SHARED, fd, 0)) };
+      auto addr { static_cast<T*>(mmap(nullptr, sizeof(T), PROT_READ, MAP_SHARED, fd, 0)) };
       if (addr == MAP_FAILED) {
         close(fd);
         std::cerr << "Couldn't map a file: " << strerror(errno) << '\n';
@@ -57,7 +57,7 @@ namespace ooplab {
   private:
     const char* file { "" };
     int shm_fd { -1 };
-    const T* memory_address { nullptr };
+    T* memory_address { nullptr };
   };
 
   template<typename T>

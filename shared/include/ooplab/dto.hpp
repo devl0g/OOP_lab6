@@ -24,8 +24,8 @@ namespace ooplab {
     std::vector<Point> points;
   };
 
-  std::string serializeGeneratorOutput(GraphGeneratorOutput output);
-  GraphGeneratorOutput deserializeGeneratorOutput(std::string output);
+  std::string serialize_generator_output(GraphGeneratorOutput&& output);
+  GraphGeneratorOutput deserialize_generator_output(std::string output);
 }
 
 #endif

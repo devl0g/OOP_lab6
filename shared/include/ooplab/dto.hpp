@@ -26,6 +26,12 @@ namespace ooplab {
 
   std::string serialize_generator_output(GraphGeneratorOutput&& output);
   GraphGeneratorOutput deserialize_generator_output(std::string output);
+
+  struct PointsFraming {
+    uint8_t op;
+    uint8_t count;
+    Point points[255];
+  };
 }
 
 #endif

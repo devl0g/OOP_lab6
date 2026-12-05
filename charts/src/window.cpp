@@ -1,8 +1,9 @@
 #include "window.hpp"
 #include "ooplab/dto.hpp"
+#include <atomic>
+#include <csignal>
 #include <cstddef>
 #include <cstdint>
-#include <iostream>
 #include <qboxlayout.h>
 #include <qgraphstheme.h>
 #include <qguiapplication.h>
@@ -14,6 +15,7 @@
 #include <QClipboard>
 #include <QtGraphs/QLineSeries>
 #include <QQuickItem>
+#include <unistd.h>
 
 void ChartWindow::adjust_window() {
   setWindowTitle("Charts Window");
@@ -52,12 +54,38 @@ void ChartWindow::update_chart(bool checked) {
 }
 
 void ChartWindow::fill_chart() {
-  auto clipboard { QGuiApplication::clipboard() };
-  const auto clipboard_text { clipboard->text() };
-  const auto output { ooplab::deserialize_generator_output(clipboard_text.toStdString()) };
+  if (series == nullptr) return;
+  if (!series->points().empty()) {
+    auto points { series->points() };
+    int32_t min_x { static_cast<int32_t>(points[0].x()) };
+    int32_t min_y { static_cast<int32_t>(points[0].y()) };
+    int32_t max_x { static_cast<int32_t>(points[0].x()) };
+    int32_t max_y { static_cast<int32_t>(points[0].y()) };
+    for (const auto point : points) {
+      int32_t x { static_cast<int32_t>(point.x()) };
+      int32_t y { static_cast<int32_t>(point.y()) };
+      if (x > max_x) max_x = x;
+      if (y > max_y) max_y = y;
+      if (x < min_x) min_x = x;
+      if (y < min_y) min_y = y;
+    }
+
+    x_axis.setMin(min_x - 3);
+    x_axis.setMax(max_x + 3);
+    y_axis.setMin(min_y - 3);
+    y_axis.setMax(max_y + 3);
+  }
+
+  graph.update();
+}
+
+void ChartWindow::load_frame() {
+  if (in_data_addr->count == 0) {
+    fill_chart();
+    return;
+  }
 
   QObject *root = graph.rootObject();
-
   if (!series) {
     series = new QLineSeries(this);
     series->setWidth(4);
@@ -68,28 +96,19 @@ void ChartWindow::fill_chart() {
     if (!ok) {
       qWarning("Failed to invoke addSeries on GraphsView");
     }
-  } else {
+  }
+
+  if (in_data_addr->op == 0) {
     series->clear();
   }
 
-  if (!output.points.empty()) {
-    int32_t min_x { output.points[0].x };
-    int32_t min_y { output.points[0].y };
-    int32_t max_x { output.points[0].x };
-    int32_t max_y { output.points[0].y };
-    for (const auto point : output.points) {
-      if (point.x > max_x) max_x = point.x;
-      if (point.y > max_y) max_y = point.y;
-      if (point.x < min_x) min_x = point.x;
-      if (point.y < min_y) min_y = point.y;
-      series->append(QPointF(point.x, point.y));
+  if (in_data_addr->count != 0) {
+    for (size_t i { 0 }; i < in_data_addr->count; ++i) {
+      series->append(QPointF(in_data_addr->points[i].x, in_data_addr->points[i].y));
     }
-
-    x_axis.setMin(min_x - 3);
-    x_axis.setMax(max_x + 3);
-    y_axis.setMin(min_y - 3);
-    y_axis.setMax(max_y + 3);
   }
 
-  graph.update();
+  auto ppid { getppid() };
+  std::atomic_signal_fence(std::memory_order::acq_rel);
+  kill(ppid, SIGUSR1);
 }

@@ -1,6 +1,7 @@
 #ifndef _EXE_CHARTS_HEADER_WINDOW_HPP_
 #define _EXE_CHARTS_HEADER_WINDOW_HPP_
 
+#include "ooplab/dto.hpp"
 #include <QMainWindow>
 #include <QLineEdit>
 #include <QSpinBox>
@@ -12,16 +13,21 @@
 
 class ChartWindow : public QMainWindow {
 public:
-  ChartWindow(QWidget* parent = nullptr)
-    : QMainWindow(parent)
+  ChartWindow(
+    const ooplab::PointsFraming* in_data_addr,
+    QWidget* parent = nullptr
+  )
+    : in_data_addr(in_data_addr)
+    , QMainWindow(parent)
   {
     adjust_window();
     init_ui();
-    fill_chart();
   }
   ~ChartWindow() = default;
   ChartWindow(const QWindow& another) = delete;
   ChartWindow& operator=(const ChartWindow& another) = delete;
+  const ooplab::PointsFraming* in_data_addr;
+  void load_frame();
 
 public slots:
   void update_chart(bool checked = false);

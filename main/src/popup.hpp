@@ -6,7 +6,6 @@
 #include <QLineEdit>
 #include <QSpinBox>
 #include <functional>
-#include <vector>
 
 using DataCallbackType = std::function<void(ooplab::GraphGeneratorInput data)>;
 
@@ -27,14 +26,14 @@ public:
 public slots:
   void send_clicked(bool checked = false);
   void generator_clicked(bool checked = false);
-  void charts_clicked(bool checked = false);
 
 private:
   void adjust_window();
   void init_ui();
 
   DataCallbackType data_callback { [](auto d) {} };
-  std::vector<int> generator_pids;
+  int generator_pid { -1 };
+  void spawn_generator();
 
   QSpinBox n_points_edit;
   QLineEdit x_min_edit;

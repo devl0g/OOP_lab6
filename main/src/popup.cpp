@@ -9,6 +9,7 @@
 #include <QMessageBox>
 #include <cerrno>
 #include <csignal>
+#include <sys/wait.h>
 #include <cstddef>
 #include <cstdlib>
 
@@ -41,11 +42,8 @@ void PromptPopup::init_ui() {
 
   QHBoxLayout* buttons_open_layout { new QHBoxLayout(this) };
   QPushButton* generator_button { new QPushButton(this) };
-  QPushButton* charts_button { new QPushButton(this) };
   generator_button->setText("Object2");
-  charts_button->setText("Object3");
   buttons_open_layout->addWidget(generator_button);
-  buttons_open_layout->addWidget(charts_button);
 
   box_layout->addLayout(buttons_open_layout);
   box_layout->addWidget(&n_points_edit);
@@ -59,7 +57,6 @@ void PromptPopup::init_ui() {
 
   connect(send_button, &QPushButton::clicked, this, &PromptPopup::send_clicked);
   connect(generator_button, &QPushButton::clicked, this, &PromptPopup::generator_clicked);
-  connect(charts_button, &QPushButton::clicked, this, &PromptPopup::charts_clicked);
 }
 
 void PromptPopup::send_clicked(bool checked) {
@@ -88,19 +85,33 @@ void PromptPopup::send_clicked(bool checked) {
 
   this->data_callback(data);
 
-  for (size_t i { generator_pids.size() }; i > 0; --i) {
-    const auto child_pid { generator_pids[i - 1] };
-    if (kill(child_pid, SIGUSR2) == -1 && errno == ESRCH) {
-      generator_pids.erase(generator_pids.begin() + i - 1);
+  if (generator_pid == -1) {
+    spawn_generator();
+  } else {
+    if (kill(generator_pid, SIGUSR2) == -1 && errno == ESRCH) {
+      generator_pid = -1;
     }
   }
 }
 
 void PromptPopup::generator_clicked(bool checked) {
-  generator_pids.push_back(ooplab::run_program(ooplab::Program::GENERATOR));
+  spawn_generator();
 }
 
-void PromptPopup::charts_clicked(bool checked) {
-  ooplab::run_program(ooplab::Program::CHARTS);
+void PromptPopup::spawn_generator() {
+  if (generator_pid == -1) {
+    generator_pid = ooplab::run_program(ooplab::Program::GENERATOR);
+  } else {
+    int status;
+    pid_t result = waitpid(generator_pid, &status, WNOHANG);
+
+    if (result == generator_pid) {
+      generator_pid = ooplab::run_program(ooplab::Program::GENERATOR);
+    } else if (result == -1) {
+        if (errno == ECHILD) {
+          generator_pid = ooplab::run_program(ooplab::Program::GENERATOR);
+        }
+    }
+  }
 }
 

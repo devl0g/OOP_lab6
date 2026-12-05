@@ -1,72 +1,44 @@
 sequenceDiagram
-    autonumber
     actor U as Користувач
-    participant M as Main (PromptPopup)
-    participant S as Спільна пам'ять<br/>(.shmfd, mmap)
-    participant G as Generator (Object2)
-    participant C as Clipboard
-    participant H as Charts (Object3)
+    participant L as Lab6<br/>(PromptPopup)
+    participant S1 as .shmfd<br/>(параметри)
+    participant G as Object2<br/>(Generator)
+    participant S2 as .shmfd2<br/>(кадри точок)
+    participant C as Object3<br/>(Charts)
 
-    Note over M,S: Старт Main
-    M->>S: WriteSharedMemory.load()<br/>open(O_CREAT), ftruncate, mmap(RW)
+    L->>S1: створює файл, mmap (RW)
 
-    rect rgb(235, 245, 255)
-    Note over U,G: Запуск Generator
-    U->>M: Натискає "Object2"
-    M->>M: generator_clicked()
-    M->>G: run_program(GENERATOR)<br/>fork + execve
-    M->>M: generator_pids.push_back(pid)
-    G->>G: sigaction(SIGUSR2, handler)
-    G->>S: ReadOnlySharedMemory.load()<br/>open(O_RDONLY), mmap(PROT_READ)
-    G->>S: fill_table(): читає GraphGeneratorInput
-    S-->>G: n_point, x_min, y_min, x_max, y_max
-    G->>G: Генерує точки, заповнює QTableWidget
-    G->>C: serialize_generator_output() → setText("x,y:x,y:...")
+    U->>L: «Відправити»
+    L->>L: валідація введених даних
+    L->>S1: запис GraphGeneratorInput
+
+    alt generator_pid == -1
+        L->>G: fork + execve
+        G->>S1: open + mmap (RO)
+        G->>S2: створює файл, mmap (RW)
+        G->>G: fill_table()
+        G->>G: send_frame(): chart_pid == -1
+        G->>C: fork + execve (spawn_charts)
+        C->>S2: open + mmap (RO)
+        C->>C: show()
+        C-->>G: SIGUSR1 (kill getppid)
+    else Object2 вже запущений
+        L-->>G: SIGUSR2
+        G->>G: update_table(): frame_cursor = 0
     end
 
-    rect rgb(240, 255, 240)
-    Note over U,H: Запуск Charts
-    U->>M: Натискає "Object3"
-    M->>H: run_program(CHARTS)<br/>fork + execve
-    H->>C: fill_chart(): clipboard->text()
-    C-->>H: "x,y:x,y:..."
-    H->>H: deserialize_generator_output()
-    H->>H: series->append(), налаштування осей, graph.update()
+    loop поки frame_cursor < кількість точок
+        G->>S2: пише кадр (op, count ≤ 255, points)
+        G-->>C: SIGUSR2
+        C->>S2: читає кадр
+        C->>C: load_frame(): додає точки в серію
+        C-->>G: SIGUSR1 (запит наступного кадру)
     end
 
-    rect rgb(255, 248, 235)
-    Note over U,H: Надсилання нових даних
-    U->>M: Вводить n, xMin, yMin, xMax, yMax
-    U->>M: Натискає "Відправити"
-    M->>M: send_clicked(): читає поля, toInt()
-    alt Не числа
-        M-->>U: QMessageBox "Введіть числа!"
-    else x_min >= x_max або y_min > y_max
-        M-->>U: QMessageBox "Неможливі значення"
-    else Дані коректні
-        M->>S: data_callback(data): *mem_addr = data
-        loop для кожного pid у generator_pids (з кінця)
-            M->>G: kill(pid, SIGUSR2)
-            alt errno == ESRCH (процес завершено)
-                M->>M: generator_pids.erase(pid)
-            end
-        end
-        G->>G: sig_usr_signal_handler() → update_table()
-        G->>S: fill_table(): читає нові дані
-        S-->>G: GraphGeneratorInput
-        G->>G: Перебудовує таблицю
-        G->>C: setText(нові точки)
-    end
-    end
+    G->>S2: count = 0 (кінець даних)
+    G-->>C: SIGUSR2
+    C->>C: fill_chart(): масштабує осі
 
-    rect rgb(250, 240, 255)
-    Note over U,H: Оновлення графіка (вручну)
-    U->>H: Натискає "Оновити дані"
-    H->>H: update_chart() → fill_chart()
-    H->>C: clipboard->text()
-    C-->>H: Нові точки
-    H->>H: deserialize, series->clear(), малює нові точки
-    end
+    Note over G,C: Кнопка «Object3» в Object2 теж викликає spawn_charts()
+    Note over L,G: Кнопка «Object2» в Lab6 викликає spawn_generator()
 
-    Note over M,S: Завершення Main
-    M->>S: ~WriteSharedMemory(): erase() (memset 0), munmap, close
